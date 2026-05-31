@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>食堂避雷与推荐板 | 校园干饭工具</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+        }
+
+        body {
+            background: #f1f5f9;
+            padding: 24px 20px;
+        }
+
+        .container {
+            max-width: 1280px;
+            margin: 0 auto;
+        }
+
+        /* 头部 */
+        .header {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+
+        .header h1 {
+            font-size: 2rem;
+            background: linear-gradient(135deg, #2c7a4b, #e67e22);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            letter-spacing: -0.3px;
+        }
+
+        .sub {
+            color: #4a5b6e;
+            margin-top: 8px;
+            border-bottom: 2px solid #cbd5e1;
+            display: inline-block;
+            padding-bottom: 6px;
+        }
+
+        /* 双栏布局 */
+        .dashboard {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 28px;
+        }
+
+        /* 左侧表单卡片 */
+        .form-card {
+            flex: 1.2;
+            min-width: 270px;
+            background: white;
+            border-radius: 36px;
+            padding: 24px 26px;
+            box-shadow: 0 12px 24px rgba(0, 0, 0, 0.05);
+            backdrop-filter: blur(2px);
+            border: 1px solid rgba(255,255,255,0.6);
+            height: fit-content;
+        }
+
+        /* 右侧列表卡片 */
+        .list-card {
+            flex: 2.5;
+            min-width: 300px;
+            background: white;
+            border-radius: 36px;
+            padding: 24px 26px;
+            box-shadow: 0 12px 24px rgba(0, 0, 0, 0.05);
+        }
+
+        h2 {
+            font-size: 1.6rem;
+            margin-bottom: 18px;
+            border-left: 5px solid #f39c12;
+            padding-left: 16px;
+            color: #1e2a3e;
+            font-weight: 600;
+        }
+
+        .input-group {
+            margin-bottom: 22px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        label {
+            font-weight: 600;
+            color: #2c3e50;
+            font-size: 0.9rem;
+        }
+
+        input, select {
+            padding: 12px 16px;
+            border-radius: 60px;
+            border: 1.5px solid #e2e8f0;
+            font-size: 0.95rem;
+            background: #fefefe;
+            transition: 0.2s;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #e67e22;
+            box-shadow: 0 0 0 3px rgba(230, 126, 34, 0.2);
+        }
+        /* 星星组件 */
+        .star-select {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .star-select span {
+            font-size: 28px;
+            cursor: pointer;
+            color: #cbd5e6;
+            transition: 0.1s;
+        }
+
+        .star-select span.active, .star-select span:hover {
+            color: #fbbf24;
+            text-shadow: 0 0 4px #f59e0b;
+        }
+
+        button {
+            background: #2c7a4b;
+            color: white;
+            border: none;
+            padding: 12px 16px;
+            border-radius: 60px;
+            font-weight: bold;
+            font-size: 1rem;
+            width: 100%;
+            cursor: pointer;
+            transition: 0.2s;
+            margin-top: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        button:hover {
+            background: #1f5e3a;
+            transform: scale(0.97);
+        }
+        /* 菜品卡片 */
+        .dish-item {
+            background: #fefcf5;
+            border-radius: 28px;
+            padding: 16px 20px;
+            margin-bottom: 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            border: 1px solid #f0ead8;
+            transition: all 0.1s ease;
+        }
+        .dish-info {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            flex: 2;
+        }
+        .dish-name {
+            font-weight: 800;
+            font-size: 1.15rem;
+            color: #1e293b;
+        }
+              .dish-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            font-size: 0.75rem;
+            color: #475569;
+        }
+
+        .badge {
+            background: #ecfdf5;
+            padding: 4px 14px;
+            border-radius: 40px;
+            font-weight: 500;
+        }
+
+        .tag {
+            font-weight: bold;
+            padding: 4px 14px;
+            border-radius: 40px;
+            font-size: 0.7rem;
+        }
+
+        .tag.good {
+            background: #d1fae5;
+            color: #0b5e42;
+        }
+
+        .tag.bad {
+            background: #ffe4e2;
+            color: #b91c1c;
+        }
+
+        .score {
+            font-weight: 800;
+            font-size: 1.3rem;
+            background: #ffffffcc;
+            padding: 6px 14px;
+            border-radius: 60px;
+            min-width: 80px;
+            text-align: center;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+        }
+
+        .empty-msg {
+            text-align: center;
+            padding: 36px 16px;
+            color: #8ba0bc;
+            font-size: 0.95rem;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            font-size: 0.7rem;
+            color: #6c7a91;
+        }
+
+        @media (max-width: 700px) {
+            .dish-item {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 12px;
+            }
+            .score {
+                align-self: flex-end;
+            }
+            .form-card, .list-card {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h1>🍜 食堂雷达 · 避雷与推荐板</h1>
+        <div class="sub">真实评价 · 告别选择困难</div>
+    </div>
+
+    <div class="dashboard">
+        <!-- 左侧发布区 -->
+        <div class="form-card">
+            <h2>📝 发布评价</h2>
+            <div class="input-group">
+                <label>🍲 菜品名称</label>
+                <input type="text" id="dishName" placeholder="例如：糖醋排骨、牛肉面" maxlength="28">
+            </div>
+            <div class="input-group">
+                <label>🏪 窗口 / 楼层</label>
+                <input type="text" id="dishWindow" placeholder="二楼风味 / 一楼快餐" maxlength="22">
+            </div>
+            <div class="input-group">
+                <label>⭐ 你的评分 (1~5星)</label>
+                <div class="star-select" id="starSelector">
+                    <span data-value="1">☆</span>
+                    <span data-value="2">☆</span>
+                    <span data-value="3">☆</span>
+                    <span data-value="4">☆</span>
+                    <span data-value="5">☆</span>
+                </div>
+                <input type="hidden" id="ratingValue" value="3">
+            </div>
+            <button id="submitBtn">✅ 提交评价</button>
+            <p style="font-size: 0.65rem; text-align: center; margin-top: 14px; color: #4b6a5c;">💡 数据存在浏览器中 · 每次提交增加一条新菜品</p >
+        </div>
+
+        <!-- 右侧榜单 -->
+        <div class="list-card">
+            <h2>📋 干饭人气榜</h2>
+            <div id="dishesList">
+                <div class="empty-msg">✨ 还没有菜品，发布第一条评价～</div>
+            </div>
+        </div>
+    </div>
+    <footer>⚡ 评价人数越多越精准 · 高于3.5分自动推荐</footer>
+</div>
+
+<script>
+    // ---------- 存储KEY ----------
+    const STORAGE_KEY = "campus_canteen_food";
+
+    // ---------- 全局数据 ----------
+    let dishes = [];
+
+    // ---------- DOM ----------
+    const dishNameInput = document.getElementById("dishName");
+    const dishWindowInput = document.getElementById("dishWindow");
+    const ratingHidden = document.getElementById("ratingValue");
+    const submitBtn = document.getElementById("submitBtn");
+    const dishesListDiv = document.getElementById("dishesList");
+    // 星星
+    const stars = document.querySelectorAll("#starSelector span");
+    let currentRating = 3;
+
+    // 辅助函数：根据评分数组计算平均分（保留一位）
+    function calcAverage(ratingsArr) {
+        if (!ratingsArr || ratingsArr.length === 0) return 3.0;
+        let sum = 0;
+        for (let r of ratingsArr) sum += r;
+        let avg = sum / ratingsArr.length;
+        return Math.round(avg * 10) / 10;
+    }
+
+    // 重新计算所有菜品的 avg 字段
+    function refreshAllAvg() {
+        dishes.forEach(dish => {
+            dish.avg = calcAverage(dish.ratings);
+        });
+    }
+
+    // 保存到localStorage
+    function saveToLocal() {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(dishes));
+    }
+
+    // 加载初始数据
+    function loadFromLocal() {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+            try {
+                dishes = JSON.parse(raw);
+                // 保证老数据完整性
+                for (let i = 0; i < dishes.length; i++) {
+                    if (!dishes[i].ratings || !Array.isArray(dishes[i].ratings)) {
+                        dishes[i].ratings = [3];
+                    }
+                    if (!dishes[i].id) dishes[i].id = Date.now() + "-" + i;
+                    dishes[i].avg = calcAverage(dishes[i].ratings);
+                }
+                saveToLocal();
+            } catch(e) {
+                dishes = [];
+            }
+        }
+        // 如果没有数据，插入几条示范数据（让页面不空）
+        if (!dishes || dishes.length === 0) {
+            dishes = [
+                { id: "demo1", name: "红烧肉套餐", window: "二楼东区", ratings: [5,4,5,5], avg: 4.8 },
+                { id: "demo2", name: "麻辣香锅", window: "三楼川味", ratings: [5,4,4], avg: 4.3 },
+                { id: "demo3", name: "清炒大白菜", window: "一楼大众", ratings: [2,2,3,2], avg: 2.3 },
+                { id: "demo4", name: "牛肉拉面", window: "面食坊", ratings: [4,5,4], avg: 4.3 }
+            ];
+            refreshAllAvg();
+            saveToLocal();
+        } else {
+            refreshAllAvg();
+        }
+    }
+
+    // 添加新菜品 (每个提交都是全新的菜品)
+    function addNewDish(name, windowPos, score) {
+        if (!name.trim()) {
+            alert("请填写菜品名称～");
+            return false;
+        }
+        if (!windowPos.trim()) {
+            alert("请填写窗口或位置～");
+            return false;
+        }
+        const newId = Date.now() + "-" + Math.random().toString(36).substring(2, 8);
+        const newRatings = [score];
+        const newAvg = score;
+        const newDish = {
+            id: newId,
+            name: name.trim(),
+            window: windowPos.trim(),
+            ratings: newRatings,
+            avg: newAvg
+        };
+        dishes.unshift(newDish);  // 最新菜品放最前
+        saveToLocal();
+        renderDishes();
+        return true;
+    }
+
+    // 渲染右侧列表（按照平均分从高到低）
+    function renderDishes() {
+        if (!dishesListDiv) return;
+        if (dishes.length === 0) {
+            dishesListDiv.innerHTML = `<div class="empty-msg">🍽️ 暂无评价，发布第一个校园美食吧～</div>`;
+            return;
+        }
+
+        // 确保平均分最新
+        refreshAllAvg();
+        // 排序高分在前
+        const sorted = [...dishes].sort((a, b) => b.avg - a.avg);
+
+        let html = '';
+        for (let dish of sorted) {
+            const avgVal = dish.avg;
+            const isRecommend = avgVal >= 3.5;
+            const tagClass = isRecommend ? "good" : "bad";
+            const tagText = isRecommend ? "✅ 推荐" : "⚠️ 避雷";
+            const scoreFixed = avgVal.toFixed(1);
+            const ratingCount = dish.ratings.length;
+            // 转义特殊字符
+            const safeName = escapeHtml(dish.name);
+            const safeWindow = escapeHtml(dish.window);
+            html += `
+                <div class="dish-item">
+                    <div class="dish-info">
+                        <div class="dish-name">${safeName}</div>
+                        <div class="dish-meta">
+                            <span class="badge">🏠 ${safeWindow}</span>
+                            <span class="tag ${tagClass}">${tagText}</span>
+                            <span>📢 ${ratingCount}人评分</span>
+                        </div>
+                    </div>
+                    <div class="score">⭐ ${scoreFixed}</div>
+                </div>
+            `;
+        }
+        dishesListDiv.innerHTML = html;
+    }
+
+    // 简单防XSS
+    function escapeHtml(str) {
+        if (!str) return '';
+        return str.replace(/[&<>]/g, function(m) {
+            if (m === '&') return '&amp;';
+            if (m === '<') return '&lt;';
+            if (m === '>') return '&gt;';
+            return m;
+        });
+    }
+
+    // 星星UI 初始化
+    function initStars() {
+        stars.forEach(star => {
+            star.addEventListener("click", function() {
+                const val = parseInt(this.dataset.value);
+                currentRating = val;
+                ratingHidden.value = currentRating;
+                updateStarsActive();
+            });
+        });
+        updateStarsActive();
+    }
+
+    function updateStarsActive() {
+        stars.forEach(star => {
+            const val = parseInt(star.dataset.value);
+            if (val <= currentRating) {
+                star.textContent = "★";
+                star.classList.add("active");
+            } else {
+                star.textContent = "☆";
+                star.classList.remove("active");
+            }
+        });
+    }
+
+    // 提交按钮逻辑
+    function onSubmit() {
+        const name = dishNameInput.value;
+        const windowPos = dishWindowInput.value;
+        const score = currentRating;
+        const success = addNewDish(name, windowPos, score);
+        if (success) {
+            // 清空表单，只清空菜品和窗口，评分重置为3星
+            dishNameInput.value = '';
+            dishWindowInput.value = '';
+            currentRating = 3;
+            ratingHidden.value = 3;
+            updateStarsActive();
+        }
+    }
+
+    // 初始化
+    function init() {
+        initStars();
+        loadFromLocal();
+        renderDishes();
+        submitBtn.addEventListener("click", onSubmit);
+        // 支持回车快捷提交
+        dishNameInput.addEventListener("keypress", (e) => { if (e.key === "Enter") onSubmit(); });
+        dishWindowInput.addEventListener("keypress", (e) => { if (e.key === "Enter") onSubmit(); });
+    }
+
+    init();
+</script>
+</body>
+</html>
